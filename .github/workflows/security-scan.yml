@@ -1,0 +1,43 @@
+name: NDT29thDec Security Scan
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install scanner
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Run security scan
+        run: >-
+          python -m ndt29thdec_security scan .
+          --format sarif
+          --output ndt29thdec-results.sarif
+          --fail-on high
+          --exclude "src/ndt29thdec_security/rules.py"
+          --exclude "tests/**"
+
+      - name: Upload SARIF report as workflow artifact
+        if: always() && hashFiles('ndt29thdec-results.sarif') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ndt29thdec-security-sarif
+          path: ndt29thdec-results.sarif
+          if-no-files-found: error

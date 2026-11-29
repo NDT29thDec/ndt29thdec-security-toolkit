@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "ndt29thdec-security-toolkit"
+version = "0.1.0"
+description = "Lightweight cross-platform static security scanner"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "NDT29thDec"}]
+[project.scripts]
+ndt29thdec-scan = "ndt29thdec_security.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
